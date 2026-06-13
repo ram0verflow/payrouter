@@ -1,0 +1,68 @@
+---
+title: Quickstart
+description: Get PayRouter running in under 5 minutes.
+---
+
+## Install
+
+```bash
+git clone https://github.com/user/payrouter
+cd payrouter
+pnpm install
+pnpm -r build
+```
+
+## Start the server
+
+```bash
+pnpm --filter @payrouter/server start
+```
+
+If no payment rails are configured, the setup wizard opens automatically at `http://localhost:3000/setup`.
+
+## Configure a payment rail
+
+The setup wizard walks you through entering credentials for any supported rail. For testing, use **x402 on Base Sepolia** — you only need a testnet private key.
+
+Alternatively, create a `payrouter.config.json` in the project root:
+
+```json
+{
+  "server": { "port": 3001, "dashboard_port": 3000, "db_path": "./payrouter.db" },
+  "rails": {
+    "x402": {
+      "enabled": true,
+      "wallet_private_key": "0xYOUR_TESTNET_KEY",
+      "network": "base-sepolia"
+    }
+  },
+  "mandates": {
+    "default": {
+      "daily_limit": 100,
+      "per_transaction_limit": 50
+    }
+  }
+}
+```
+
+## Connect Claude Desktop
+
+Add to your Claude Desktop config (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "payrouter": {
+      "url": "http://localhost:3001/mcp"
+    }
+  }
+}
+```
+
+Restart Claude Desktop. You now have payment tools available: `request_payment`, `check_budget`, `list_transactions`, `discover_merchant_rails`, and `revoke_all`.
+
+## Make a test payment
+
+Ask Claude: "Pay $0.01 to https://some-x402-endpoint.example.com"
+
+The agent will call `request_payment`, the mandate engine will check your budget, the router will pick x402, and the adapter will execute the payment on Base Sepolia.

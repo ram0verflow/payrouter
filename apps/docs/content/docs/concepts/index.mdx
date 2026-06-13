@@ -1,0 +1,65 @@
+---
+title: Concepts
+description: Core concepts behind PayRouter — mandates, routing, receipts.
+---
+
+## Mandates
+
+A mandate is a set of spending rules applied to agents. Mandates are the product differentiator — they enforce budget limits **across all payment rails**.
+
+- **Daily limit** — maximum USD equivalent an agent can spend per day
+- **Per-transaction limit** — maximum for a single payment
+- **Monthly limit** — rolling monthly cap
+- **Category restrictions** — allow or block specific spending categories
+- **Merchant restrictions** — allow or block specific merchants
+- **Rail restrictions** — limit which payment rails an agent can use
+
+Mandates are **deny-by-default**: if no mandate matches an agent, the payment is denied.
+
+When multiple mandates apply, the **most restrictive** limit wins.
+
+## Routing
+
+When an agent calls `request_payment`, the router:
+
+1. Checks if the agent specified a `preferred_rail`
+2. Discovers which rails the merchant accepts
+3. Among available rails, picks by priority: lowest fee, fastest settlement, most reliable
+4. If payment fails, falls back to the next best rail (up to 3 attempts)
+
+## Receipts
+
+Every payment — regardless of which rail executed it — returns a `NormalizedReceipt`:
+
+```typescript
+{
+  id: string;           // PayRouter receipt UUID
+  rail: string;         // "x402" | "lightning" | "stripe" | "upi"
+  status: string;       // "completed" | "pending" | "failed"
+  merchant: string;
+  amount: number;
+  currency: string;
+  fee: number;
+  tx_reference: string; // chain tx hash, Stripe PI, UPI UTR
+  timestamp: string;    // ISO 8601
+}
+```
+
+This normalization means agents and dashboards never need to understand rail-specific receipt formats.
+
+## Adapters
+
+Each payment rail is implemented as an adapter — a class implementing the `PaymentAdapter` interface:
+
+```typescript
+interface PaymentAdapter {
+  readonly name: RailName;
+  readonly displayName: string;
+  healthCheck(): Promise<HealthCheckResult>;
+  canPay(merchant: string): Promise<boolean>;
+  pay(request: PaymentRequest): Promise<NormalizedReceipt>;
+  getBalance(): Promise<{ amount: number; currency: string }>;
+}
+```
+
+Adapters are separate npm packages. Users install only the rails they need.

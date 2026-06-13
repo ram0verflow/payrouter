@@ -1,0 +1,55 @@
+---
+title: Connect Claude Desktop
+description: How to connect Claude Desktop to PayRouter's MCP endpoint.
+---
+
+## Prerequisites
+
+- PayRouter server running (`pnpm --filter @payrouter/server start`)
+- At least one payment rail configured
+
+## Configure Claude Desktop
+
+Open Claude Desktop settings and edit your MCP configuration file (`claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "payrouter": {
+      "url": "http://localhost:3001/mcp"
+    }
+  }
+}
+```
+
+Restart Claude Desktop.
+
+## Verify connection
+
+Ask Claude: "What payment tools do you have available?"
+
+Claude should list the 5 PayRouter tools: `request_payment`, `check_budget`, `list_transactions`, `discover_merchant_rails`, and `revoke_all`.
+
+## Connect Claude Code
+
+Claude Code connects to MCP servers via settings. Add to your project's `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "payrouter": {
+      "type": "url",
+      "url": "http://localhost:3001/mcp"
+    }
+  }
+}
+```
+
+## Usage
+
+Once connected, Claude can:
+
+- **Make payments**: "Pay $0.01 to https://api.example.com"
+- **Check budget**: "How much can I still spend today?"
+- **Review history**: "Show my recent transactions"
+- **Discover rails**: "What payment methods does https://merchant.com accept?"

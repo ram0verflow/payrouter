@@ -1,0 +1,39 @@
+---
+title: Overview
+description: PayRouter gives any AI agent the ability to pay across multiple payment rails through a single MCP interface.
+---
+
+PayRouter is a universal agentic payment router. Run `npx payrouter` and get:
+
+1. **An MCP server** — any MCP client (Claude Desktop, Cursor, ChatGPT, Claude Code) connects and gets payment tools
+2. **A REST API** — powers the dashboard and can be used standalone
+3. **A web dashboard** — live transactions, budget usage, rail configuration
+
+## Supported Payment Rails
+
+| Rail | Protocol | Currency | Status |
+|------|----------|----------|--------|
+| x402 | HTTP 402 + stablecoins | USDC on Base | Available |
+| Lightning | BOLT11 + NWC | BTC (sats) | Coming soon |
+| Stripe | Shared Payment Tokens | USD/EUR/GBP | Coming soon |
+| UPI | Reserve Pay (Razorpay) | INR | Coming soon |
+
+## How It Works
+
+```
+Agent calls request_payment("api.example.com", 0.01, "USD")
+    → Mandate engine checks budget (cross-rail)
+    → Router picks best available rail
+    → Adapter executes payment
+    → Normalized receipt returned to agent
+```
+
+Every payment goes through the **mandate engine** first. If the agent has exceeded its daily limit, the payment is denied — regardless of which rail it tries to use.
+
+## Quick Start
+
+```bash
+npx payrouter
+```
+
+Open the setup wizard at `http://localhost:3000/setup`, configure your payment rails, then connect your AI agent to `http://localhost:3001/mcp`.

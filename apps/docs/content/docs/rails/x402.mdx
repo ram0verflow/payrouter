@@ -1,0 +1,47 @@
+---
+title: x402
+description: Permissionless stablecoin payments via the x402 HTTP payment protocol.
+---
+
+The x402 adapter enables permissionless stablecoin payments using the [x402 protocol](https://x402.org). When a merchant returns HTTP 402, the adapter automatically constructs and sends a payment.
+
+## How it works
+
+1. Agent calls `request_payment` with a merchant URL
+2. Adapter makes a request to the URL
+3. If the server returns `402 Payment Required` with payment headers, the adapter parses the requirements
+4. Uses `@x402/fetch` to wrap the request with automatic payment handling
+5. Payment is signed using the configured EVM wallet and sent on-chain
+
+## Configuration
+
+```json
+{
+  "rails": {
+    "x402": {
+      "enabled": true,
+      "wallet_private_key": "0x...",
+      "network": "base-sepolia"
+    }
+  }
+}
+```
+
+### Fields
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| `wallet_private_key` | Yes | EVM private key (hex, with 0x prefix) |
+| `network` | Yes | `"base-sepolia"` (testnet) or `"base"` (mainnet) |
+
+## Supported networks
+
+- **Base Sepolia** — testnet, use for development
+- **Base** — mainnet, real USDC payments
+
+## Dependencies
+
+The x402 adapter uses:
+- `@x402/fetch` — wraps `fetch` with automatic 402 payment handling
+- `@x402/evm` — EVM signer and scheme registration
+- `viem` — Ethereum client library

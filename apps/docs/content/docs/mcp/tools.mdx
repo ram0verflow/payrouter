@@ -1,0 +1,66 @@
+---
+title: MCP Tools
+description: Reference for all MCP tools exposed by PayRouter.
+---
+
+PayRouter exposes 5 tools via the MCP Streamable HTTP endpoint at `/mcp`.
+
+## request_payment
+
+The primary tool. Pays a merchant or service.
+
+**Input:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `merchant` | string | required | Merchant name, URL, or identifier |
+| `amount` | number | required | Amount in the merchant's currency |
+| `currency` | string | `"USD"` | ISO 4217 currency code |
+| `category` | string | optional | Spending category (food, travel, api) |
+| `description` | string | optional | What this payment is for |
+| `preferred_rail` | enum | `"auto"` | `"x402"`, `"lightning"`, `"stripe"`, `"upi"`, or `"auto"` |
+
+**Returns:** receipt ID, rail used, amount paid, remaining budget, transaction hash.
+
+## check_budget
+
+Check remaining budget across all rails for the current agent.
+
+**Input:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `category` | string | optional | Filter by spending category |
+| `rail` | enum | `"all"` | Filter by specific rail |
+
+## list_transactions
+
+List recent transactions made by this agent.
+
+**Input:**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `limit` | number | `10` | Max results to return |
+| `rail` | enum | `"all"` | Filter by rail |
+| `since` | string | optional | ISO date, show transactions after this |
+
+## discover_merchant_rails
+
+Probe a merchant URL to discover which payment rails it accepts.
+
+**Input:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `merchant_url` | string | The URL to probe |
+
+**Returns:** list of available rails with pricing details.
+
+## revoke_all
+
+Emergency kill switch. Immediately revokes all payment capabilities.
+
+**Input:** none
+
+**Returns:** confirmation with list of affected rails.
