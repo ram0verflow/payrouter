@@ -1,0 +1,13 @@
+{
+  "name": "l402-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "server": "node server.js",
+    "pay": "node pay.js"
+  },
+  "dependencies": {
+    "@getalby/sdk": "^3.0.0",
+    "express": "^4.21.0"
+  }
+}

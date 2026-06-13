@@ -34,7 +34,7 @@ PayRouter gives any AI agent — Claude, ChatGPT, Cursor, or custom — the abil
 | Rail | Protocol | Currency | Status |
 |------|----------|----------|--------|
 | x402 | HTTP 402 + stablecoins | USDC on Base | Working |
-| Lightning | BOLT11 + NWC | BTC (sats) | Planned |
+| Lightning | L402 + NWC | BTC (sats) | Working (see `examples/l402`) |
 | Stripe | Shared Payment Tokens | USD/EUR/GBP | Planned |
 | UPI | Reserve Pay (Razorpay) | INR | Planned |
 
@@ -108,6 +108,8 @@ payrouter/
 ├── apps/
 │   ├── dashboard/         # React + Vite + Tailwind
 │   └── docs/              # Fumadocs + Next 16
+├── examples/
+│   └── l402/              # L402 Lightning payment example (testnet)
 ```
 
 ## Configuration
@@ -155,6 +157,7 @@ pnpm --filter docs dev                   # Docs on :3002
 - MCP: `@modelcontextprotocol/sdk` (Streamable HTTP)
 - Database: better-sqlite3
 - x402: `@x402/fetch` + `@x402/evm` + viem
+- Lightning: `@getalby/sdk` (NWC)
 - Dashboard: React 19 + Vite + Tailwind CSS
 - Docs: Fumadocs + Next.js 16 + Turbopack
 
